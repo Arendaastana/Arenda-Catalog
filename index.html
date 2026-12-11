@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avalon — коммерческие помещения в аренду</title>
+  <meta name="description" content="Коммерческие помещения, склады и площади в аренду в Астане.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">A</span><span>AVALON<small>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</small></span></a>
+    <nav><a href="#objects">Объекты</a><a href="#about">О нас</a><a href="#contacts">Контакты</a></nav>
+    <a class="top-phone" id="headerContact" href="#contacts">Связаться</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">АРЕНДА КОММЕРЧЕСКОЙ НЕДВИЖИМОСТИ · АСТАНА</p>
+        <h1>Пространство<br><em>для вашего бизнеса</em></h1>
+        <p class="hero-sub">Склады, производственные и коммерческие помещения. Подберите подходящую площадь для ваших задач.</p>
+        <a class="button button-light" href="#objects">Смотреть объекты <span>↗</span></a>
+      </div>
+      <div class="hero-art">
+        <div class="hero-shape"></div>
+        <div class="hero-note"><b>AVALON</b><span>Найдите место<br>для роста</span></div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><strong>Астана</strong><span>География объектов</span></div>
+      <div><strong>Для бизнеса</strong><span>Склады и коммерческие площади</span></div>
+      <div><strong>Напрямую</strong><span>Связь по каждому объекту</span></div>
+    </section>
+
+    <section class="catalog section" id="objects">
+      <div class="section-head">
+        <div><p class="eyebrow">КАТАЛОГ</p><h2>Доступные помещения</h2></div>
+        <p class="muted">Выберите объект, чтобы узнать подробности</p>
+      </div>
+      <div class="filters">
+        <label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Поиск по названию или адресу"></label>
+        <select id="statusFilter"><option value="">Все объекты</option><option value="Свободно">Свободно</option><option value="Занято">Занято</option></select>
+        <select id="sortFilter"><option value="new">Сначала новые</option><option value="area">По площади</option><option value="price">По цене</option></select>
+      </div>
+      <div id="propertyGrid" class="property-grid"><div class="loading">Загружаем объекты…</div></div>
+      <p id="emptyState" class="empty hidden">Пока объектов нет. Скоро здесь появятся предложения.</p>
+    </section>
+
+    <section class="about section" id="about">
+      <div><p class="eyebrow">AVALON</p><h2>Подходящее помещение<br>начинается с правильного выбора</h2></div>
+      <p>Мы собрали коммерческие площади в одном каталоге, чтобы вам было проще сравнить варианты и связаться по заинтересовавшему объекту.</p>
+    </section>
+
+    <section class="contact section" id="contacts">
+      <div><p class="eyebrow">ЕСТЬ ВОПРОСЫ?</p><h2>Давайте подберём<br>помещение для вас</h2></div>
+      <div><p>Свяжитесь с нами, чтобы уточнить наличие, условия аренды и договориться о просмотре.</p><a id="contactButton" class="button button-dark" href="#">Написать в WhatsApp ↗</a></div>
+    </section>
+  </main>
+
+  <footer><a class="brand brand-footer" href="#"><span class="brand-mark">A</span><span>AVALON<small>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</small></span></a><span>© <span id="year"></span> Avalon. Астана.</span><a href="admin.html">Вход для администратора</a></footer>
+
+  <div class="modal hidden" id="propertyModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-card">
+      <button class="modal-close" data-close aria-label="Закрыть">×</button>
+      <div id="modalContent"></div>
+    </article>
+  </div>
+</body>
+</html>

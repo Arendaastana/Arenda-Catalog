@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Управление каталогом — Avalon</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body class="admin-body">
+  <header class="topbar admin-top"><a class="brand" href="index.html"><span class="brand-mark">A</span><span>AVALON<small>ПАНЕЛЬ УПРАВЛЕНИЯ</small></span></a><a href="index.html">Открыть каталог ↗</a></header>
+  <main class="admin-wrap">
+    <section id="loginPanel" class="login-panel">
+      <p class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</p><h1>Вход администратора</h1>
+      <p class="muted">Войдите с почтой и паролем, созданными в Supabase Authentication.</p>
+      <form id="loginForm" class="admin-form">
+        <label>Электронная почта<input type="email" id="email" required autocomplete="username"></label>
+        <label>Пароль<input type="password" id="password" required autocomplete="current-password"></label>
+        <button class="button button-dark" type="submit">Войти</button>
+      </form><p id="loginMessage" class="message"></p>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <div class="section-head"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>Ваши помещения</h1></div><button id="logoutButton" class="button button-outline">Выйти</button></div>
+      <div class="admin-columns">
+        <form id="propertyForm" class="editor-card">
+          <h2 id="formTitle">Добавить помещение</h2>
+          <input type="hidden" id="propertyId">
+          <label>Название<input id="title" required placeholder="Например, Тёплый склад"></label>
+          <div class="two-fields"><label>Площадь, м²<input id="area" type="number" min="0" step="0.01"></label><label>Цена в месяц, ₸<input id="price" type="number" min="0" step="1"></label></div>
+          <label>Адрес<input id="address" placeholder="Астана, улица…"></label>
+          <label>Статус<select id="status"><option>Свободно</option><option>Занято</option></select></label>
+          <label>Описание<textarea id="description" rows="4" placeholder="Характеристики, высота потолков, отопление…"></textarea></label>
+          <label>Фотографии<input id="photos" type="file" accept="image/*" multiple></label>
+          <p class="hint">Можно выбрать несколько фотографий. Для загрузки нужен доступ администратора.</p>
+          <div class="form-actions"><button class="button button-dark" type="submit">Сохранить помещение</button><button class="button button-outline" id="resetForm" type="button">Очистить</button></div>
+          <p id="formMessage" class="message"></p>
+        </form>
+        <div class="editor-card"><h2>Список объектов</h2><div id="adminList" class="admin-list">Загрузка…</div></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
