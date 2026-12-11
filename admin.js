@@ -25,6 +25,25 @@
     showDashboard();
   });
   $("logoutButton").addEventListener("click",async()=>{await client.auth.signOut();showLogin();});
+    $("forgotPasswordButton").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+
+    if (!email) {
+      message("loginMessage", "Сначала введите свою электронную почту.", true);
+      $("email").focus();
+      return;
+    }
+
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname.replace(/admin\.html$/, "") + "reset-password.html"
+    });
+
+    if (error) {
+      message("loginMessage", error.message, true);
+    } else {
+      message("loginMessage", "Письмо для восстановления пароля отправлено. Проверьте почту.");
+    }
+  });
   $("resetForm").addEventListener("click",resetForm);
   function resetForm() {
     $("propertyForm").reset(); $("propertyId").value=""; currentPhotos=[]; $("formTitle").textContent="Добавить помещение"; $("formMessage").textContent="";
