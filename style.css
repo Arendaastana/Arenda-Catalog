@@ -194,7 +194,7 @@ footer{gap:15px;flex-wrap:wrap}
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-height: 480px;
   background:
