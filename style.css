@@ -255,3 +255,39 @@ footer{gap:15px;flex-wrap:wrap}
 .topbar nav a:hover::after {
   width: 100%;
 }
+/* Акцентные кнопки сайта */
+.header-contact,
+.hero .btn,
+.hero a.button {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 25px;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+/* Кнопка связи в шапке */
+.header-contact {
+  background: #c7a875;
+  color: #172b3d;
+  border: 1px solid #c7a875;
+}
+
+/* Кнопка на главном баннере */
+.hero .btn,
+.hero a.button {
+  background: #c7a875;
+  color: #172b3d;
+  border: 1px solid #c7a875;
+}
+
+/* Эффект при наведении */
+.header-contact:hover,
+.hero .btn:hover,
+.hero a.button:hover {
+  background: #dfc18f;
+  border-color: #dfc18f;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
+}
