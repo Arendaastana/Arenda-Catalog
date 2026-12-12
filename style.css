@@ -408,3 +408,45 @@ footer{gap:15px;flex-wrap:wrap}
     white-space: nowrap;
   }
 }
+
+/* Дополнительная адаптация шапки */
+@media (max-width: 800px) {
+  .topbar {
+    height: auto !important;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 12px;
+  }
+
+  .topbar .brand {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .topbar .site-logo {
+    width: 230px;
+    max-width: 75vw;
+    height: auto;
+  }
+
+  .topbar nav {
+    display: flex !important;
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 15px;
+  }
+
+  .topbar .top-phone {
+    display: inline-flex;
+    margin: 0 auto;
+    padding: 10px 22px;
+    font-size: 14px;
+  }
+}
