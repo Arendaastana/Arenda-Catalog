@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+  <title id="title">Аренда коммерческих помещений</title>
+  <desc id="desc">Лаконичный логотип с силуэтом коммерческих зданий в тёмно-синем и золотом цветах.</desc>
+  <g transform="translate(18 20)">
+    <path d="M8 164H204" fill="none" stroke="#C9A45F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M22 158V86L70 58V158Z" fill="#102A46"/>
+    <path d="M76 158V28L126 0V158Z" fill="#102A46"/>
+    <path d="M132 158V72L180 45V158Z" fill="#102A46"/>
+    <g fill="none" stroke="#D7E0E8" stroke-width="4" opacity=".95">
+      <path d="M34 101H59M34 122H59M34 143H59M88 55H114M88 82H114M88 109H114M88 136H114M144 91H169M144 114H169M144 137H169"/>
+      <path d="M47 91V151M101 40V151M157 81V151"/>
+    </g>
+    <path d="M8 164H204" fill="none" stroke="#C9A45F" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(255 54)">
+    <text x="0" y="67" fill="#102A46" font-family="Arial, DejaVu Sans, sans-serif" font-size="66" font-weight="800" letter-spacing="2">АРЕНДА</text>
+    <path d="M2 91H590" stroke="#C9A45F" stroke-width="3"/>
+    <text x="2" y="133" fill="#42566A" font-family="Arial, DejaVu Sans, sans-serif" font-size="27" font-weight="600" letter-spacing="3">КОММЕРЧЕСКИХ ПОМЕЩЕНИЙ</text>
+  </g>
+</svg>
