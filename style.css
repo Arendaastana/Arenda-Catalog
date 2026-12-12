@@ -300,41 +300,50 @@ footer{gap:15px;flex-wrap:wrap}
   max-width: 850px;
 }
 /* Адаптация шапки для телефонов */
+/* Мобильная версия шапки */
 @media (max-width: 600px) {
   .topbar {
     position: relative;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 15px 12px;
+  }
+
+  .topbar .brand {
+    width: 100%;
+    display: flex;
+    justify-content: center;
   }
 
   .topbar .site-logo {
-    width: 165px;
-    max-width: 48vw;
+    width: 230px;
+    max-width: 75vw;
   }
 
   .topbar nav {
     position: static;
     transform: none;
-    order: 3;
+    order: 0;
     width: 100%;
     display: flex;
     justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 10px 24px;
-    font-size: 14px;
+    gap: 8px 22px;
+    font-size: 15px;
   }
 
   .topbar nav a {
-    padding: 8px 2px;
+    padding: 6px 2px;
   }
 
   .header-contact {
-    font-size: 13px;
-    padding: 10px 13px;
-    white-space: nowrap;
+    display: inline-block;
+    margin: 0 auto;
+    font-size: 14px;
+    padding: 10px 20px;
   }
 }
