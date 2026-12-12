@@ -157,3 +157,22 @@ footer{gap:15px;flex-wrap:wrap}
 .login-panel{padding:25px}
 .two-fields{grid-template-columns:1fr}
 }
+
+/* Логотип */
+.site-logo {
+  display: block;
+  width: 270px;
+  max-width: 32vw;
+  height: auto;
+}
+
+.brand {
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .site-logo {
+    width: 210px;
+    max-width: 55vw;
+  }
+}
