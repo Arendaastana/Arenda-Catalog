@@ -36,6 +36,9 @@
           <label>Статус<select id="status"><option>Свободно</option><option>Занято</option></select></label>
           <label>Описание<textarea id="description" rows="4" placeholder="Характеристики, высота потолков, отопление…"></textarea></label>
           <label>Фотографии<input id="photos" type="file" accept="image/*" multiple></label>
+          <div id="photoPreview" class="photo-preview">
+  <p class="photo-empty">Загруженные фотографии появятся здесь.</p>
+</div>
           <p class="hint">Можно выбрать несколько фотографий. Для загрузки нужен доступ администратора.</p>
           <div class="form-actions"><button class="button button-dark" type="submit">Сохранить помещение</button><button class="button button-outline" id="resetForm" type="button">Очистить</button></div>
           <p id="formMessage" class="message"></p>
