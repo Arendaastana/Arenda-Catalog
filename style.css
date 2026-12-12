@@ -161,8 +161,8 @@ footer{gap:15px;flex-wrap:wrap}
 /* Логотип */
 .site-logo {
   display: block;
-  width: 270px;
-  max-width: 32vw;
+  width: 220px;
+  max-width: 28vw;
   height: auto;
 }
 
