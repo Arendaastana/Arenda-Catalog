@@ -214,3 +214,44 @@ footer{gap:15px;flex-wrap:wrap}
 .hero-art {
   display: none;
 }
+/* Улучшенное меню шапки */
+.topbar {
+  position: relative;
+}
+
+.topbar nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  color: #243f35;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.topbar nav a {
+  position: relative;
+  padding: 10px 2px;
+  transition: color 0.25s ease;
+}
+
+.topbar nav a:hover {
+  color: #c7a875;
+}
+
+.topbar nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  height: 2px;
+  background: #c7a875;
+  transition: width 0.25s ease;
+}
+
+.topbar nav a:hover::after {
+  width: 100%;
+}
