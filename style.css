@@ -291,3 +291,11 @@ footer{gap:15px;flex-wrap:wrap}
   transform: translateY(-2px);
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
 }
+/* Надпись над главным заголовком */
+.hero .eyebrow {
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  line-height: 1.7;
+  font-weight: 800;
+  max-width: 850px;
+}
