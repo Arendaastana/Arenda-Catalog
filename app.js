@@ -10,7 +10,7 @@
   const money = n => n ? new Intl.NumberFormat("ru-RU").format(n) + " ₸/мес." : "Цена по запросу";
   const client = ready ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY) : null;
   const photoUrl = p => (p.photos && p.photos[0]) || "";
-  const placeholder = `<div class="photo-placeholder"><span>AVALON</span></div>`;
+  const placeholder = `<div class="photo-placeholder"><span>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</span></div>`;
 
   function card(p) {
     const img = photoUrl(p);
@@ -35,7 +35,7 @@
   }
   function contactUrl(p) {
     const number = (cfg.WHATSAPP_NUMBER || "").replace(/\D/g,"");
-    const msg = encodeURIComponent(`Здравствуйте! Интересует помещение: ${p?.title || "из каталога Avalon"}`);
+    const msg = encodeURIComponent(`Здравствуйте! Интересует помещение: ${p?.title || "из каталога коммерческих помещений"}`);
     return number ? `https://wa.me/${number}?text=${msg}` : `https://wa.me/?text=${msg}`;
   }
   function render() {
