@@ -190,3 +190,27 @@ footer{gap:15px;flex-wrap:wrap}
     max-width: 55vw;
   }
 }
+/* Новый фон главного баннера */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  min-height: 540px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 25, 45, 0.92) 0%,
+      rgba(8, 25, 45, 0.72) 48%,
+      rgba(8, 25, 45, 0.18) 100%
+    ),
+    url("hero-banner.png") center / cover no-repeat;
+}
+
+.hero-copy {
+  max-width: 720px;
+}
+
+.hero-art {
+  display: none;
+}
