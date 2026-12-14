@@ -3,5 +3,5 @@
 window.AVALON_CONFIG = {
   SUPABASE_URL: "https://drufdmbstbddhmfzikaf.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_0nCUYN6ydqvKjcai7Zs9rg_sL0h5juc",
-  WHATSAPP_NUMBER: "" // Например: 77001234567, только цифры, с кодом страны.
+WHATSAPP_NUMBER: "7700012000"
 };
