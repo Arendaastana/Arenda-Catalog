@@ -459,3 +459,27 @@ body > footer {
 body > footer a {
   color: #243f35 !important;
 }
+/* Видео в галерее объявлений */
+.detail-photos video.detail-video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 190px;
+  object-fit: contain;
+  background: #111;
+}
+
+.detail-photos video.detail-video:first-child {
+  grid-column: span 2;
+  height: 300px;
+}
+
+@media (max-width: 800px) {
+  .detail-photos video.detail-video {
+    height: 130px;
+  }
+
+  .detail-photos video.detail-video:first-child {
+    height: 230px;
+  }
+}
