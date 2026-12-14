@@ -156,7 +156,7 @@
 viewer.querySelector(".image-lightbox-close").addEventListener("click", closeViewer);
 
 // Нажатие на саму фотографию или на фон закрывает просмотр
-viewer.querySelector("img").addEventListener("click", closeViewer);
+viewer.querySelector("img").style.pointerEvents = "none";
 viewer.addEventListener("click", closeViewer);
       });
 
