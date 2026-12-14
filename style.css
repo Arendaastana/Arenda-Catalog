@@ -483,3 +483,28 @@ body > footer a {
     height: 230px;
   }
 }
+/* Исправление размеров видео в галерее */
+.detail-layout > *,
+.detail-photos {
+  min-width: 0;
+}
+
+.detail-photos video.detail-video {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  max-height: 300px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #111;
+  box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+  .detail-photos video.detail-video {
+    max-height: 230px;
+  }
+}
