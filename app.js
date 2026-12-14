@@ -27,13 +27,28 @@
     return url.href;
   }
 
-  // Копирование ссылки
-  async function copyPropertyLink(id, button) {
+  // Поделиться индивидуальной ссылкой
+  async function sharePropertyLink(id, button) {
     const p = properties.find(x => String(x.id) === String(id));
     if (!p) return;
 
     const link = propertyUrl(p);
 
+    // Системное меню отправки
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: p.title,
+          text: `Посмотрите объект: ${p.title}`,
+          url: link
+        });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+
+    // Если системное меню недоступно — копируем ссылку
     try {
       await navigator.clipboard.writeText(link);
     } catch (error) {
@@ -48,10 +63,10 @@
     }
 
     if (button) {
-      const oldText = button.textContent;
+      const oldText = button.innerHTML;
       button.textContent = "Ссылка скопирована!";
       setTimeout(() => {
-        button.textContent = oldText;
+        button.innerHTML = oldText;
       }, 2000);
     }
   }
@@ -132,7 +147,7 @@
         color:white;
         cursor:pointer;
       }
-      .copy-property-link {
+      .share-property-link {
         margin-top:12px;
         cursor:pointer;
       }
@@ -372,9 +387,19 @@
           </a>
 
           <button type="button"
-            class="button button-outline copy-property-link"
-            data-copy-link="${esc(p.id)}">
-            Скопировать ссылку
+            class="button button-outline share-property-link"
+            data-share-link="${esc(p.id)}">
+            <svg width="17" height="17" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round"
+                 style="vertical-align:middle;margin-right:6px">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/>
+            </svg>
+            Поделиться ссылкой
           </button>
         </div>
       </div>
@@ -452,11 +477,11 @@
 
   // Общий обработчик нажатий
   document.addEventListener("click", e => {
-    // Копирование индивидуальной ссылки
-    const copyButton = e.target.closest("[data-copy-link]");
+    // Поделиться индивидуальной ссылкой
+    const shareButton = e.target.closest("[data-share-link]");
 
-    if (copyButton) {
-      copyPropertyLink(copyButton.dataset.copyLink, copyButton);
+    if (shareButton) {
+      sharePropertyLink(shareButton.dataset.shareLink, shareButton);
       return;
     }
 
