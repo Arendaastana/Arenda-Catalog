@@ -10,6 +10,8 @@
   const money = n => n ? new Intl.NumberFormat("ru-RU").format(n) + " ₸/мес." : "Цена по запросу";
   const client = ready ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY) : null;
   const photoUrl = p => (p.photos && p.photos[0]) || "";
+  const isVideoUrl = url =>
+  /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || "");
   const placeholder = `<div class="photo-placeholder"><span>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</span></div>`;
 
   function card(p) {
@@ -26,13 +28,72 @@
       </button></article>`;
   }
   function showModal(p) {
-    const photos = p.photos || [];
-    modalContent.innerHTML = `<div class="detail-layout"><div class="detail-photos">${photos.length ? photos.map((url,i)=>`<img src="${esc(url)}" alt="${esc(p.title)} ${i+1}">`).join("") : placeholder}</div>
-      <div class="detail-info"><span class="status ${p.status === "Занято" ? "occupied" : ""}">${esc(p.status || "Свободно")}</span><p class="card-location">${esc(p.address || "Астана")}</p><h2>${esc(p.title)}</h2>
-      <div class="detail-price">${esc(money(p.price))}</div><p class="detail-area">${p.area ? esc(p.area) + " м²" : ""}</p><p class="detail-description">${esc(p.description || "Подробности можно уточнить по телефону.")}</p>
-      <a class="button button-dark" href="${contactUrl(p)}" target="_blank" rel="noopener">Узнать подробнее ↗</a></div></div>`;
-    modal.classList.remove("hidden");
-  }
+  const media = p.photos || [];
+
+  const gallery = media.length
+    ? media.map((url, i) => {
+        if (isVideoUrl(url)) {
+          return `
+            <video
+              class="detail-video"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="Видео объекта ${i + 1}"
+            >
+              <source src="${esc(url)}" type="video/mp4">
+              Ваш браузер не поддерживает видео.
+            </video>
+          `;
+        }
+
+        return `
+          <img
+            src="${esc(url)}"
+            alt="${esc(p.title)} ${i + 1}"
+            loading="lazy"
+          >
+        `;
+      }).join("")
+    : placeholder;
+
+  modalContent.innerHTML = `
+    <div class="detail-layout">
+      <div class="detail-photos">
+        ${gallery}
+      </div>
+
+      <div class="detail-info">
+        <span class="status ${p.status === "Занято" ? "occupied" : ""}">
+          ${esc(p.status || "Свободно")}
+        </span>
+
+        <p class="card-location">${esc(p.address || "Астана")}</p>
+
+        <h2>${esc(p.title)}</h2>
+
+        <div class="detail-price">${esc(money(p.price))}</div>
+
+        <p class="detail-area">
+          ${p.area ? esc(p.area) + " м²" : ""}
+        </p>
+
+        <p class="detail-description">
+          ${esc(p.description || "Подробности можно уточнить по телефону.")}
+        </p>
+
+        <a class="button button-dark"
+           href="${contactUrl(p)}"
+           target="_blank"
+           rel="noopener">
+          Узнать подробнее ↗
+        </a>
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+}
   function contactUrl(p) {
     const number = (cfg.WHATSAPP_NUMBER || "").replace(/\D/g,"");
     const msg = encodeURIComponent(`Здравствуйте! Интересует помещение: ${p?.title || "из каталога коммерческих помещений"}`);
