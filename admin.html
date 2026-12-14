@@ -41,6 +41,18 @@
           <label>Статус<select id="status"><option>Свободно</option><option>Занято</option></select></label>
           <label>Описание<textarea id="description" rows="4" placeholder="Характеристики, высота потолков, отопление…"></textarea></label>
           <label>Фотографии<input id="photos" type="file" accept="image/*" multiple></label>
+          
+<label>Видео объекта (MP4)
+  <input id="videoFile" type="file" accept="video/mp4">
+</label>
+
+<label>Ссылка на ранее загруженное видео
+  <input id="videoUrl" type="url" placeholder="Вставьте ссылку на видео">
+</label>
+
+<div id="videoPreview"></div>
+<p class="hint">Видео можно загрузить один раз, а затем использовать в нескольких объявлениях.</p>
+
           <div id="photoPreview" class="photo-preview">
   <p class="photo-empty">Загруженные фотографии появятся здесь.</p>
 </div>
