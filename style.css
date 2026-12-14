@@ -450,3 +450,12 @@ footer{gap:15px;flex-wrap:wrap}
     font-size: 14px;
   }
 }
+/* Светлый фон завершающего блока */
+body > footer {
+  background: #f3f5f2 !important;
+  color: #243f35 !important;
+}
+
+body > footer a {
+  color: #243f35 !important;
+}
