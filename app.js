@@ -151,16 +151,16 @@
 
       document.body.appendChild(viewer);
 
-      const closeViewer = () => viewer.remove();
+const closeViewer = () => viewer.remove();
 
-viewer.querySelector(".image-lightbox-close").addEventListener("click", closeViewer);
+viewer.querySelector(".image-lightbox-close")
+  .addEventListener("click", closeViewer);
 
-// Нажатие на саму фотографию или на фон закрывает просмотр
-viewer.querySelector("img").style.pointerEvents = "none";
-viewer.addEventListener("click", closeViewer);
-      });
+// Закрытие при нажатии на фотографию или затемнённый фон
+viewer.addEventListener("click", closeViewer, true);
+viewer.addEventListener("pointerdown", closeViewer, true);
 
-      return;
+return;
     }
 
     // Открытие объявления
