@@ -18,6 +18,7 @@
     : null;
 
   let currentPhotos = [];
+  let currentVideo = "";
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -27,12 +28,54 @@
     "'": "&#39;"
   }[c]));
 
+  function isVideoUrl(url) {
+    return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || "");
+  }
+
   function message(id, txt, error = false) {
     const el = $(id);
     if (!el) return;
 
     el.textContent = txt;
     el.className = "message " + (error ? "error" : "success");
+  }
+
+  function renderVideo() {
+    const preview = $("videoPreview");
+    if (!preview) return;
+
+    preview.innerHTML = "";
+
+    if (!currentVideo) {
+      preview.textContent = "Видео пока не добавлено.";
+      return;
+    }
+
+    const video = document.createElement("video");
+    video.src = currentVideo;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.style.width = "100%";
+    video.style.maxWidth = "420px";
+    video.style.display = "block";
+    video.style.marginTop = "10px";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Убрать видео";
+    removeButton.className = "photo-delete";
+    removeButton.style.marginTop = "8px";
+
+    removeButton.addEventListener("click", () => {
+      currentVideo = "";
+      if ($("videoUrl")) $("videoUrl").value = "";
+      if ($("videoFile")) $("videoFile").value = "";
+      renderVideo();
+    });
+
+    preview.appendChild(video);
+    preview.appendChild(removeButton);
   }
 
   function showLogin() {
@@ -227,8 +270,10 @@
     $("propertyId").value = "";
 
     currentPhotos = [];
+    currentVideo = "";
 
     renderPhotos();
+    renderVideo();
 
     $("formTitle").textContent = "Добавить помещение";
     $("formMessage").textContent = "";
@@ -318,13 +363,17 @@
     $("status").value = p.status || "Свободно";
     $("description").value = p.description || "";
 
-    currentPhotos = Array.isArray(p.photos)
-      ? [...p.photos]
-      : [];
+    const media = Array.isArray(p.photos) ? [...p.photos] : [];
+
+    currentPhotos = media.filter(url => !isVideoUrl(url));
+    currentVideo = media.find(url => isVideoUrl(url)) || "";
+
+    $("videoUrl").value = currentVideo;
 
     $("formTitle").textContent = "Изменить помещение";
 
     renderPhotos();
+    renderVideo();
 
     window.scrollTo({
       top: 0,
@@ -362,6 +411,33 @@
     return urls;
   }
 
+  // Загрузка видео в Supabase Storage
+  async function uploadVideo(file) {
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const path =
+      Date.now() +
+      "-" +
+      Math.random().toString(36).slice(2) +
+      "-" +
+      safe;
+
+    const { error } = await client.storage
+      .from("property-photos")
+      .upload(path, file, {
+        upsert: false,
+        contentType: file.type || "video/mp4"
+      });
+
+    if (error) throw error;
+
+    const { data } = client.storage
+      .from("property-photos")
+      .getPublicUrl(path);
+
+    return data.publicUrl;
+  }
+
   // Выбор и загрузка новых фотографий
   $("photos").addEventListener("change", async () => {
     try {
@@ -393,6 +469,50 @@
     }
   });
 
+  // Загрузка нового видео
+  $("videoFile").addEventListener("change", async () => {
+    try {
+      const file = $("videoFile").files[0];
+
+      if (!file) return;
+
+      if (file.type !== "video/mp4" && !file.name.toLowerCase().endsWith(".mp4")) {
+        throw new Error("Пожалуйста, выберите видео в формате MP4.");
+      }
+
+      message("formMessage", "Загружаем видео. Пожалуйста, подождите…");
+
+      const url = await uploadVideo(file);
+
+      currentVideo = url;
+      $("videoUrl").value = url;
+
+      renderVideo();
+
+      $("videoFile").value = "";
+
+      message(
+        "formMessage",
+        "Видео загружено. Теперь его можно использовать в других объявлениях по этой ссылке."
+      );
+
+    } catch (err) {
+      $("videoFile").value = "";
+
+      message(
+        "formMessage",
+        err.message || "Не удалось загрузить видео.",
+        true
+      );
+    }
+  });
+
+  // Использование ссылки на ранее загруженное видео
+  $("videoUrl").addEventListener("input", () => {
+    currentVideo = $("videoUrl").value.trim();
+    renderVideo();
+  });
+
   // Сохранение помещения
   $("propertyForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -400,6 +520,12 @@
     if (!client) return;
 
     try {
+      currentVideo = $("videoUrl").value.trim();
+
+      if (currentVideo && !isVideoUrl(currentVideo)) {
+        throw new Error("Проверьте ссылку на видео. Она должна вести на MP4, WEBM, MOV или M4V.");
+      }
+
       message("formMessage", "Сохраняем…");
 
       const payload = {
@@ -417,7 +543,10 @@
         status: $("status").value,
         description: $("description").value.trim(),
 
-        photos: currentPhotos,
+        photos: [
+          ...currentPhotos,
+          ...(currentVideo ? [currentVideo] : [])
+        ],
 
         updated_at: new Date().toISOString()
       };
@@ -470,6 +599,7 @@
   }
 
   renderPhotos();
+  renderVideo();
   checkSession();
 
 })();
