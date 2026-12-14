@@ -91,7 +91,43 @@
       </div>
     </div>
   `;
+// Увеличение фотографий по нажатию
+const detailPhotos = modalContent.querySelector(".detail-photos");
 
+if (detailPhotos) {
+  detailPhotos.querySelectorAll("img").forEach(img => {
+    img.style.cursor = "zoom-in";
+
+    img.addEventListener("click", () => {
+      const viewer = document.createElement("div");
+      viewer.className = "image-lightbox";
+
+      viewer.innerHTML = `
+        <button class="image-lightbox-close" type="button">×</button>
+        <img src="${esc(img.src)}" alt="${esc(img.alt)}">
+      `;
+
+      document.body.appendChild(viewer);
+
+      const closeViewer = () => {
+        viewer.remove();
+        document.removeEventListener("keydown", onKeyDown);
+      };
+
+      const onKeyDown = e => {
+        if (e.key === "Escape") closeViewer();
+      };
+
+      viewer.querySelector("button").addEventListener("click", closeViewer);
+
+      viewer.addEventListener("click", e => {
+        if (e.target === viewer) closeViewer();
+      });
+
+      document.addEventListener("keydown", onKeyDown);
+    });
+  });
+}
   modal.classList.remove("hidden");
 }
   function contactUrl(p) {
