@@ -6,7 +6,12 @@
   const empty = document.getElementById("emptyState");
   const modal = document.getElementById("propertyModal");
   const modalContent = document.getElementById("modalContent");
+
   let properties = [];
+  let currentView = "list";
+  let map = null;
+  let markers = null;
+  let leafletPromise = null;
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = n => n ? new Intl.NumberFormat("ru-RU").format(n) + " ₸/мес." : "Цена по запросу";
@@ -14,6 +19,241 @@
   const photoUrl = p => (p.photos && p.photos[0]) || "";
   const isVideoUrl = url => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || "");
   const placeholder = `<div class="photo-placeholder"><span>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</span></div>`;
+
+  // Создание переключателей и контейнера карты
+  function createMapInterface() {
+    const controls = document.createElement("div");
+    controls.className = "catalog-view-switch";
+    controls.innerHTML = `
+      <button type="button" class="button button-dark view-switch active" data-view="list">
+        Список объектов
+      </button>
+      <button type="button" class="button button-outline view-switch" data-view="map">
+        Объекты на карте
+      </button>
+    `;
+
+    grid.parentNode.insertBefore(controls, grid);
+
+    const mapContainer = document.createElement("div");
+    mapContainer.id = "publicObjectsMap";
+    mapContainer.style.cssText = `
+      display:none;
+      width:100%;
+      height:550px;
+      margin:20px 0;
+      border-radius:16px;
+      overflow:hidden;
+      z-index:1;
+    `;
+
+    grid.parentNode.insertBefore(mapContainer, grid.nextSibling);
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .catalog-view-switch {
+        display:flex;
+        flex-wrap:wrap;
+        gap:12px;
+        margin:0 0 22px;
+      }
+      .catalog-view-switch .view-switch {
+        cursor:pointer;
+      }
+      .catalog-view-switch .view-switch.active {
+        background:#243f35;
+        color:#fff;
+        border-color:#243f35;
+      }
+      #publicObjectsMap {
+        background:#e9eee9;
+      }
+      .map-popup {
+        min-width:190px;
+        max-width:230px;
+      }
+      .map-popup img {
+        width:100%;
+        height:110px;
+        object-fit:cover;
+        border-radius:8px;
+        margin-bottom:8px;
+      }
+      .map-popup h3 {
+        font-size:16px;
+        margin:4px 0 7px;
+      }
+      .map-popup p {
+        margin:4px 0;
+        font-size:13px;
+      }
+      .map-popup button {
+        margin-top:9px;
+        padding:9px 13px;
+        border:0;
+        border-radius:7px;
+        background:#243f35;
+        color:white;
+        cursor:pointer;
+      }
+      @media(max-width:600px) {
+        #publicObjectsMap {
+          height:430px !important;
+        }
+        .catalog-view-switch {
+          gap:8px;
+        }
+        .catalog-view-switch .view-switch {
+          font-size:13px;
+          padding:10px 12px;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    controls.addEventListener("click", e => {
+      const button = e.target.closest("[data-view]");
+      if (!button) return;
+      switchView(button.dataset.view);
+    });
+  }
+
+  // Загрузка библиотеки Leaflet
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletPromise) return leafletPromise;
+
+    leafletPromise = new Promise((resolve, reject) => {
+      if (!document.querySelector('link[data-leaflet-css]')) {
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        css.dataset.leafletCss = "true";
+        document.head.appendChild(css);
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Не удалось загрузить библиотеку карты."));
+      document.head.appendChild(script);
+    });
+
+    return leafletPromise;
+  }
+
+  function switchView(view) {
+    currentView = view;
+
+    document.querySelectorAll(".view-switch").forEach(button => {
+      const active = button.dataset.view === view;
+      button.classList.toggle("active", active);
+      button.classList.toggle("button-dark", active);
+      button.classList.toggle("button-outline", !active);
+    });
+
+    const mapContainer = document.getElementById("publicObjectsMap");
+
+    if (view === "list") {
+      grid.style.display = "";
+      mapContainer.style.display = "none";
+      render();
+      return;
+    }
+
+    grid.style.display = "none";
+    empty.classList.add("hidden");
+    mapContainer.style.display = "block";
+
+    loadLeaflet()
+      .then(() => {
+        initPublicMap();
+        renderMap();
+        setTimeout(() => map.invalidateSize(), 100);
+      })
+      .catch(error => {
+        mapContainer.innerHTML = `
+          <div class="notice" style="padding:20px">
+            ${esc(error.message)} Проверьте подключение к интернету.
+          </div>
+        `;
+      });
+  }
+
+  function initPublicMap() {
+    if (map) return;
+
+    map = L.map("publicObjectsMap").setView([51.1694, 71.4491], 11);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    markers = L.layerGroup().addTo(map);
+  }
+
+  function renderMap() {
+    if (!map || !markers) return;
+
+    markers.clearLayers();
+
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const status = document.getElementById("statusFilter").value;
+
+    let list = [...properties];
+
+    if (q) {
+      list = list.filter(p =>
+        `${p.title} ${p.address} ${p.description}`.toLowerCase().includes(q)
+      );
+    }
+
+    if (status) {
+      list = list.filter(p => p.status === status);
+    }
+
+    let points = [];
+
+    list.forEach(p => {
+      const lat = Number(p.latitude);
+      const lng = Number(p.longitude);
+
+      if (p.latitude == null || p.longitude == null ||
+          !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        return;
+      }
+
+      const marker = L.marker([lat, lng]);
+
+      const img = photoUrl(p);
+      const image = img && !isVideoUrl(img)
+        ? `<img src="${esc(img)}" alt="${esc(p.title)}">`
+        : "";
+
+      marker.bindPopup(`
+        <div class="map-popup">
+          ${image}
+          <h3>${esc(p.title)}</h3>
+          <p>${p.area ? esc(p.area) + " м²" : "Площадь уточняйте"}</p>
+          <p><b>${esc(money(p.price))}</b></p>
+          <p>${esc(p.status || "Свободно")}</p>
+          <button type="button" data-open="${esc(p.id)}">
+            Подробнее
+          </button>
+        </div>
+      `);
+
+      markers.addLayer(marker);
+      points.push([lat, lng]);
+    });
+
+    if (points.length) {
+      map.fitBounds(points, { padding: [35, 35], maxZoom: 15 });
+    } else {
+      map.setView([51.1694, 71.4491], 11);
+    }
+  }
 
   function card(p) {
     const img = photoUrl(p);
@@ -118,7 +358,11 @@
     grid.innerHTML = list.map(card).join("");
     empty.classList.toggle("hidden", list.length !== 0);
 
-    if (!ready) grid.innerHTML = `<div class="notice">Чтобы подключить каталог, откройте файл <b>config.js</b> и вставьте Project URL и Publishable key из Supabase.</div>`;
+    if (!ready) {
+      grid.innerHTML = `<div class="notice">Чтобы подключить каталог, откройте файл <b>config.js</b> и вставьте Project URL и Publishable key из Supabase.</div>`;
+    }
+
+    if (currentView === "map" && map) renderMap();
   }
 
   async function load() {
@@ -137,7 +381,6 @@
 
   // Общий обработчик нажатий
   document.addEventListener("click", e => {
-    // Увеличение фотографии в галерее объявления
     const photo = e.target.closest(".detail-photos img");
 
     if (photo) {
@@ -151,33 +394,29 @@
 
       document.body.appendChild(viewer);
 
-const closeViewer = () => viewer.remove();
+      const closeViewer = () => viewer.remove();
 
-viewer.querySelector(".image-lightbox-close")
-  .addEventListener("click", closeViewer);
+      viewer.querySelector(".image-lightbox-close")
+        .addEventListener("click", closeViewer);
 
-// Закрытие при нажатии на фотографию или затемнённый фон
-viewer.addEventListener("click", closeViewer, true);
-viewer.addEventListener("pointerdown", closeViewer, true);
+      viewer.addEventListener("click", closeViewer, true);
+      viewer.addEventListener("pointerdown", closeViewer, true);
 
-return;
+      return;
     }
 
-    // Открытие объявления
     const open = e.target.closest("[data-open]");
 
     if (open) {
-      const p = properties.find(x => x.id === open.dataset.open);
+      const p = properties.find(x => String(x.id) === String(open.dataset.open));
       if (p) showModal(p);
     }
 
-    // Закрытие окна объявления
     if (e.target.matches("[data-close]")) {
       modal.classList.add("hidden");
     }
   });
 
-  // Клавиша Escape: сначала закрывает увеличенное фото, затем объявление
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       const viewer = document.querySelector(".image-lightbox");
@@ -191,12 +430,13 @@ return;
   });
 
   ["searchInput","statusFilter","sortFilter"].forEach(id =>
-    document.getElementById(id).addEventListener("input",render)
+    document.getElementById(id).addEventListener("input", render)
   );
 
   document.getElementById("contactButton").href = contactUrl(null);
   document.getElementById("headerContact").href = contactUrl(null);
   document.getElementById("year").textContent = new Date().getFullYear();
 
+  createMapInterface();
   load();
 })();
