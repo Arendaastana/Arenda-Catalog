@@ -153,10 +153,10 @@
 
       const closeViewer = () => viewer.remove();
 
-      viewer.querySelector(".image-lightbox-close").addEventListener("click", closeViewer);
+viewer.querySelector(".image-lightbox-close").addEventListener("click", closeViewer);
 
-      viewer.addEventListener("click", event => {
-        if (event.target === viewer) closeViewer();
+// Нажатие на саму фотографию или на фон закрывает просмотр
+viewer.addEventListener("click", closeViewer);
       });
 
       return;
