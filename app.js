@@ -20,6 +20,42 @@
   const isVideoUrl = url => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url || "");
   const placeholder = `<div class="photo-placeholder"><span>КОММЕРЧЕСКАЯ НЕДВИЖИМОСТЬ</span></div>`;
 
+  // Индивидуальная ссылка объекта
+  function propertyUrl(p) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("id", p.id);
+    return url.href;
+  }
+
+  // Копирование ссылки
+  async function copyPropertyLink(id, button) {
+    const p = properties.find(x => String(x.id) === String(id));
+    if (!p) return;
+
+    const link = propertyUrl(p);
+
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch (error) {
+      const input = document.createElement("textarea");
+      input.value = link;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+
+    if (button) {
+      const oldText = button.textContent;
+      button.textContent = "Ссылка скопирована!";
+      setTimeout(() => {
+        button.textContent = oldText;
+      }, 2000);
+    }
+  }
+
   // Создание переключателей и контейнера карты
   function createMapInterface() {
     const controls = document.createElement("div");
@@ -94,6 +130,10 @@
         border-radius:7px;
         background:#243f35;
         color:white;
+        cursor:pointer;
+      }
+      .copy-property-link {
+        margin-top:12px;
         cursor:pointer;
       }
       @media(max-width:600px) {
@@ -330,11 +370,30 @@
              rel="noopener">
             Узнать подробнее ↗
           </a>
+
+          <button type="button"
+            class="button button-outline copy-property-link"
+            data-copy-link="${esc(p.id)}">
+            Скопировать ссылку
+          </button>
         </div>
       </div>
     `;
 
+    // При открытии объявления адрес страницы получает ID объекта
+    const url = new URL(window.location.href);
+    url.searchParams.set("id", p.id);
+    history.replaceState({}, "", url);
+
     modal.classList.remove("hidden");
+  }
+
+  function closeModal() {
+    modal.classList.add("hidden");
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("id");
+    history.replaceState({}, "", url);
   }
 
   function contactUrl(p) {
@@ -377,10 +436,30 @@
 
     properties = data || [];
     render();
+
+    // Если открыли индивидуальную ссылку, сразу показываем объявление
+    const params = new URLSearchParams(window.location.search);
+    const propertyId = params.get("id");
+
+    if (propertyId) {
+      const p = properties.find(x => String(x.id) === String(propertyId));
+
+      if (p) {
+        showModal(p);
+      }
+    }
   }
 
   // Общий обработчик нажатий
   document.addEventListener("click", e => {
+    // Копирование индивидуальной ссылки
+    const copyButton = e.target.closest("[data-copy-link]");
+
+    if (copyButton) {
+      copyPropertyLink(copyButton.dataset.copyLink, copyButton);
+      return;
+    }
+
     const photo = e.target.closest(".detail-photos img");
 
     if (photo) {
@@ -413,7 +492,7 @@
     }
 
     if (e.target.matches("[data-close]")) {
-      modal.classList.add("hidden");
+      closeModal();
     }
   });
 
@@ -424,7 +503,7 @@
       if (viewer) {
         viewer.remove();
       } else {
-        modal.classList.add("hidden");
+        closeModal();
       }
     }
   });
