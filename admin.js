@@ -1,4 +1,3 @@
-
 (() => {
   const cfg = window.AVALON_CONFIG || {};
 
@@ -19,6 +18,10 @@
 
   let currentPhotos = [];
   let currentVideo = "";
+
+  // Карта выбора местоположения
+  let adminMap = null;
+  let mapMarker = null;
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -78,6 +81,70 @@
     preview.appendChild(removeButton);
   }
 
+  function updateMapInputs(lat, lng) {
+    $("latitude").value = Number(lat).toFixed(7);
+    $("longitude").value = Number(lng).toFixed(7);
+  }
+
+  function setMapPoint(lat, lng) {
+    if (!adminMap || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+      return;
+    }
+
+    const point = [Number(lat), Number(lng)];
+    updateMapInputs(point[0], point[1]);
+
+    if (mapMarker) {
+      mapMarker.setLatLng(point);
+    } else {
+      mapMarker = L.marker(point, { draggable: true }).addTo(adminMap);
+
+      mapMarker.on("dragend", () => {
+        const position = mapMarker.getLatLng();
+        updateMapInputs(position.lat, position.lng);
+      });
+    }
+
+    adminMap.setView(point, Math.max(adminMap.getZoom(), 15));
+  }
+
+  function clearMapPoint() {
+    $("latitude").value = "";
+    $("longitude").value = "";
+
+    if (adminMap && mapMarker) {
+      adminMap.removeLayer(mapMarker);
+      mapMarker = null;
+    }
+  }
+
+  function initAdminMap() {
+    const mapElement = $("adminMap");
+    if (!mapElement) return;
+
+    if (!window.L) {
+      message("formMessage", "Не удалось загрузить карту. Проверьте подключение к интернету и подключение Leaflet в admin.html.", true);
+      return;
+    }
+
+    if (!adminMap) {
+      adminMap = L.map(mapElement).setView([51.1694, 71.4491], 11);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(adminMap);
+
+      adminMap.on("click", event => {
+        setMapPoint(event.latlng.lat, event.latlng.lng);
+      });
+    }
+
+    requestAnimationFrame(() => {
+      if (adminMap) adminMap.invalidateSize();
+    });
+  }
+
   function showLogin() {
     $("loginPanel").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
@@ -86,6 +153,7 @@
   function showDashboard() {
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
+    initAdminMap();
     loadList();
   }
 
@@ -271,6 +339,7 @@
 
     currentPhotos = [];
     currentVideo = "";
+    clearMapPoint();
 
     renderPhotos();
     renderVideo();
@@ -360,6 +429,10 @@
     $("area").value = p.area || "";
     $("price").value = p.price || "";
     $("address").value = p.address || "";
+    clearMapPoint();
+    if (p.latitude != null && p.longitude != null) {
+      setMapPoint(p.latitude, p.longitude);
+    }
     $("status").value = p.status || "Свободно";
     $("description").value = p.description || "";
 
@@ -540,6 +613,12 @@
           : null,
 
         address: $("address").value.trim(),
+        latitude: $("latitude").value
+          ? Number($("latitude").value)
+          : null,
+        longitude: $("longitude").value
+          ? Number($("longitude").value)
+          : null,
         status: $("status").value,
         description: $("description").value.trim(),
 
