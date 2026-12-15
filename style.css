@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root{--ink:#17231f;--muted:#78827d;--paper:#f5f6f2;--white:#fff;--green:#244b3b;--line:#e4e8e2;--gold:#c7a875}
@@ -76,7 +77,7 @@ footer>a:last-child{color:#b6c6bb}
 .modal-close{position:absolute;right:15px;top:10px;border:0;background:none;font-size:30px;cursor:pointer;z-index:2}
 .detail-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;padding-top:15px}
 .detail-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
-.detail-photos img{width:100%;height:190px;object-fit:cover}
+.detail-photos img{width:100%;height:190px;object-fit:cover;cursor:zoom-in}
 .detail-photos img:first-child{grid-column:span 2;height:300px}
 .detail-info{padding:25px 10px}
 .detail-info .status{position:static;display:inline-block}
@@ -176,6 +177,7 @@ footer{gap:15px;flex-wrap:wrap}
     max-width: 55vw;
   }
 }
+
 /* Размер логотипа */
 .site-logo {
   display: block;
@@ -190,6 +192,7 @@ footer{gap:15px;flex-wrap:wrap}
     max-width: 55vw;
   }
 }
+
 /* Новый фон главного баннера */
 .hero {
   position: relative;
@@ -214,6 +217,7 @@ footer{gap:15px;flex-wrap:wrap}
 .hero-art {
   display: none;
 }
+
 /* Улучшенное меню шапки */
 .topbar {
   position: relative;
@@ -255,6 +259,7 @@ footer{gap:15px;flex-wrap:wrap}
 .topbar nav a:hover::after {
   width: 100%;
 }
+
 /* Акцентные кнопки сайта */
 .header-contact,
 .hero .btn,
@@ -291,6 +296,7 @@ footer{gap:15px;flex-wrap:wrap}
   transform: translateY(-2px);
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
 }
+
 /* Надпись над главным заголовком */
 .hero .eyebrow {
   font-size: 13px;
@@ -299,8 +305,8 @@ footer{gap:15px;flex-wrap:wrap}
   font-weight: 800;
   max-width: 850px;
 }
+
 /* Адаптация шапки для телефонов */
-/* Мобильная версия шапки */
 @media (max-width: 600px) {
   .topbar {
     position: relative;
@@ -450,6 +456,7 @@ footer{gap:15px;flex-wrap:wrap}
     font-size: 14px;
   }
 }
+
 /* Светлый фон завершающего блока */
 body > footer {
   background: #f3f5f2 !important;
@@ -459,6 +466,7 @@ body > footer {
 body > footer a {
   color: #243f35 !important;
 }
+
 /* Видео в галерее объявлений */
 .detail-photos video.detail-video {
   display: block;
@@ -474,15 +482,6 @@ body > footer a {
   height: 300px;
 }
 
-@media (max-width: 800px) {
-  .detail-photos video.detail-video {
-    height: 130px;
-  }
-
-  .detail-photos video.detail-video:first-child {
-    height: 230px;
-  }
-}
 /* Исправление размеров видео в галерее */
 .detail-layout > *,
 .detail-photos {
@@ -508,37 +507,129 @@ body > footer a {
     max-height: 230px;
   }
 }
-/* Просмотр фотографий в увеличенном размере */
+
+/* Полноэкранный просмотр фотографий со стрелками */
 .image-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 99999;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 50px 20px 20px;
-  background: rgba(0, 0, 0, 0.94);
-  cursor: zoom-out;
+  gap: 18px;
+  padding: 60px 70px 35px;
+  background: rgba(0, 0, 0, 0.96);
+  cursor: default;
+  touch-action: pan-y;
 }
 
-.image-lightbox img {
+.image-lightbox-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+}
+
+.image-lightbox-image {
   display: block;
-  max-width: 95%;
-  max-height: 90vh;
+  max-width: 100%;
+  max-height: calc(90vh - 45px);
   width: auto;
   height: auto;
   object-fit: contain;
-  cursor: default;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .image-lightbox-close {
   position: absolute;
   top: 12px;
   right: 25px;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
-  font-size: 42px;
+  font-size: 38px;
   line-height: 1;
   cursor: pointer;
+  transition: background .2s ease;
+}
+
+.image-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.image-lightbox-arrow {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 52px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.image-lightbox-arrow:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.05);
+}
+
+.image-lightbox-counter {
+  margin-top: 14px;
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .image-lightbox {
+    gap: 8px;
+    padding: 65px 8px 25px;
+  }
+
+  .image-lightbox-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .image-lightbox-image {
+    max-width: 100%;
+    max-height: 78vh;
+  }
+
+  .image-lightbox-arrow {
+    width: 36px;
+    height: 52px;
+    font-size: 38px;
+    border-radius: 7px;
+  }
+
+  .image-lightbox-close {
+    top: 10px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    font-size: 34px;
+  }
+
+  .image-lightbox-counter {
+    font-size: 13px;
+    margin-top: 12px;
+  }
 }
