@@ -12,6 +12,10 @@
   let map = null;
   let markers = null;
   let leafletPromise = null;
+  let imageViewer = null;
+  let viewerImages = [];
+  let viewerIndex = 0;
+  let previousBodyOverflow = "";
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const money = n => n ? new Intl.NumberFormat("ru-RU").format(n) + " ₸/мес." : "Цена по запросу";
@@ -34,7 +38,6 @@
 
     const link = propertyUrl(p);
 
-    // Системное меню отправки
     if (navigator.share) {
       try {
         await navigator.share({
@@ -48,7 +51,6 @@
       }
     }
 
-    // Если системное меню недоступно — копируем ссылку
     try {
       await navigator.clipboard.writeText(link);
     } catch (error) {
@@ -324,6 +326,112 @@
       </button></article>`;
   }
 
+  // Открытие полноэкранного просмотра фотографий
+  function openImageViewer(images, startIndex) {
+    if (!images.length) return;
+
+    closeImageViewer();
+
+    viewerImages = images;
+    viewerIndex = Math.max(0, Math.min(startIndex, images.length - 1));
+
+    imageViewer = document.createElement("div");
+    imageViewer.className = "image-lightbox";
+    imageViewer.setAttribute("role", "dialog");
+    imageViewer.setAttribute("aria-modal", "true");
+    imageViewer.setAttribute("aria-label", "Просмотр фотографий");
+
+    imageViewer.innerHTML = `
+      <button class="image-lightbox-close" type="button" aria-label="Закрыть просмотр">×</button>
+      <button class="image-lightbox-arrow image-lightbox-prev" type="button" aria-label="Предыдущая фотография">‹</button>
+      <div class="image-lightbox-content">
+        <img class="image-lightbox-image" src="" alt="">
+        <div class="image-lightbox-counter"></div>
+      </div>
+      <button class="image-lightbox-arrow image-lightbox-next" type="button" aria-label="Следующая фотография">›</button>
+    `;
+
+    document.body.appendChild(imageViewer);
+
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    imageViewer.querySelector(".image-lightbox-close").addEventListener("click", closeImageViewer);
+    imageViewer.querySelector(".image-lightbox-prev").addEventListener("click", showPreviousImage);
+    imageViewer.querySelector(".image-lightbox-next").addEventListener("click", showNextImage);
+
+    imageViewer.addEventListener("click", e => {
+      if (e.target === imageViewer) closeImageViewer();
+    });
+
+    // Перелистывание фотографий пальцем на телефоне
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    imageViewer.addEventListener("touchstart", e => {
+      if (!e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    imageViewer.addEventListener("touchend", e => {
+      if (!e.changedTouches.length) return;
+
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX < 0) showNextImage();
+        else showPreviousImage();
+      }
+    }, { passive: true });
+
+    updateImageViewer();
+  }
+
+  // Обновление фотографии и счётчика
+  function updateImageViewer() {
+    if (!imageViewer || !viewerImages.length) return;
+
+    const current = viewerImages[viewerIndex];
+    const image = imageViewer.querySelector(".image-lightbox-image");
+    const counter = imageViewer.querySelector(".image-lightbox-counter");
+
+    image.src = current.src;
+    image.alt = current.alt || "Фотография объекта";
+    counter.textContent = `${viewerIndex + 1} / ${viewerImages.length}`;
+
+    const hasSeveral = viewerImages.length > 1;
+    imageViewer.querySelector(".image-lightbox-prev").classList.toggle("hidden", !hasSeveral);
+    imageViewer.querySelector(".image-lightbox-next").classList.toggle("hidden", !hasSeveral);
+  }
+
+  // Следующая фотография
+  function showNextImage() {
+    if (!viewerImages.length) return;
+    viewerIndex = (viewerIndex + 1) % viewerImages.length;
+    updateImageViewer();
+  }
+
+  // Предыдущая фотография
+  function showPreviousImage() {
+    if (!viewerImages.length) return;
+    viewerIndex = (viewerIndex - 1 + viewerImages.length) % viewerImages.length;
+    updateImageViewer();
+  }
+
+  // Закрытие полноэкранного просмотра
+  function closeImageViewer() {
+    if (imageViewer) {
+      imageViewer.remove();
+      imageViewer = null;
+    }
+
+    viewerImages = [];
+    viewerIndex = 0;
+    document.body.style.overflow = previousBodyOverflow;
+  }
+
   function showModal(p) {
     const media = p.photos || [];
 
@@ -349,6 +457,7 @@
               src="${esc(url)}"
               alt="${esc(p.title)} ${i + 1}"
               loading="lazy"
+              tabindex="0"
             >
           `;
         }).join("")
@@ -405,7 +514,6 @@
       </div>
     `;
 
-    // При открытии объявления адрес страницы получает ID объекта
     const url = new URL(window.location.href);
     url.searchParams.set("id", p.id);
     history.replaceState({}, "", url);
@@ -414,6 +522,7 @@
   }
 
   function closeModal() {
+    closeImageViewer();
     modal.classList.add("hidden");
 
     const url = new URL(window.location.href);
@@ -462,7 +571,6 @@
     properties = data || [];
     render();
 
-    // Если открыли индивидуальную ссылку, сразу показываем объявление
     const params = new URLSearchParams(window.location.search);
     const propertyId = params.get("id");
 
@@ -477,7 +585,6 @@
 
   // Общий обработчик нажатий
   document.addEventListener("click", e => {
-    // Поделиться индивидуальной ссылкой
     const shareButton = e.target.closest("[data-share-link]");
 
     if (shareButton) {
@@ -488,24 +595,15 @@
     const photo = e.target.closest(".detail-photos img");
 
     if (photo) {
-      const viewer = document.createElement("div");
-      viewer.className = "image-lightbox";
+      const images = Array.from(modalContent.querySelectorAll(".detail-photos img"))
+        .map(img => ({
+          src: img.currentSrc || img.src,
+          alt: img.alt
+        }));
 
-      viewer.innerHTML = `
-        <button class="image-lightbox-close" type="button">×</button>
-        <img src="${esc(photo.currentSrc || photo.src)}" alt="${esc(photo.alt)}">
-      `;
+      const index = Array.from(modalContent.querySelectorAll(".detail-photos img")).indexOf(photo);
 
-      document.body.appendChild(viewer);
-
-      const closeViewer = () => viewer.remove();
-
-      viewer.querySelector(".image-lightbox-close")
-        .addEventListener("click", closeViewer);
-
-      viewer.addEventListener("click", closeViewer, true);
-      viewer.addEventListener("pointerdown", closeViewer, true);
-
+      openImageViewer(images, index);
       return;
     }
 
@@ -521,15 +619,31 @@
     }
   });
 
+  // Открытие фотографии клавишей Enter или пробел
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      const viewer = document.querySelector(".image-lightbox");
-
-      if (viewer) {
-        viewer.remove();
-      } else {
-        closeModal();
+    if (imageViewer) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeImageViewer();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showNextImage();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showPreviousImage();
       }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      closeModal();
+      return;
+    }
+
+    if ((e.key === "Enter" || e.key === " ") &&
+        document.activeElement?.matches(".detail-photos img")) {
+      e.preventDefault();
+      document.activeElement.click();
     }
   });
 
