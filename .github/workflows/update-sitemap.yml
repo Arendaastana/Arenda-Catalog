@@ -1,0 +1,109 @@
+
+name: Update sitemap
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-sitemap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate sitemap
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+
+          async function main() {
+            const base = process.env.SUPABASE_URL;
+            const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+            if (!base || !key) {
+              throw new Error('Supabase variables are missing');
+            }
+
+            const url = base.replace(/\/+$/, '') +
+              '/rest/v1/properties?select=id,updated_at&order=created_at.desc';
+
+            const response = await fetch(url, {
+              headers: {
+                apikey: key,
+                Authorization: `Bearer ${key}`
+              }
+            });
+
+            if (!response.ok) {
+              throw new Error(`Supabase error: ${response.status} ${await response.text()}`);
+            }
+
+            const properties = await response.json();
+
+            const escapeXml = (value) => String(value)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&apos;');
+
+            const urls = [
+              `  <url>
+              <loc>https://arendaastana.github.io/Arenda-Catalog/</loc>
+              </url>`
+            ];
+
+            for (const property of properties) {
+              if (!property.id) continue;
+
+              const lastmod = property.updated_at
+                ? `<lastmod>${new Date(property.updated_at).toISOString().slice(0, 10)}</lastmod>`
+                : '';
+
+              urls.push(`  <url>
+              <loc>https://arendaastana.github.io/Arenda-Catalog/?id=${escapeXml(property.id)}</loc>
+              ${lastmod}
+              </url>`);
+            }
+
+            const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          ${urls.join('\n')}
+          </urlset>
+          `;
+
+            fs.writeFileSync('sitemap.xml', sitemap);
+            console.log(`Sitemap generated: ${properties.length} properties`);
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Commit updated sitemap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Sitemap is already up to date"
+          else
+            git commit -m "Update sitemap"
+            git push
+          fi
