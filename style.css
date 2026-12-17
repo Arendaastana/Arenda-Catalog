@@ -634,34 +634,52 @@ body > footer a {
   }
 }
 
+
 /* Иконки Instagram и WhatsApp в шапке */
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
 }
 
-
-.social-icon {
+.header-actions > a.social-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 7px;
+  flex: 0 0 26px;
+  width: 26px;
+  min-width: 26px;
+  max-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  max-height: 26px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
   overflow: hidden;
+  line-height: 0;
+  box-sizing: border-box;
   transition: transform 0.2s ease;
 }
 
-.social-icon:hover {
-  transform: scale(1.08);
+.header-actions > a.social-icon:hover {
+  transform: scale(1.06);
 }
 
-.social-icon svg {
+.header-actions > a.social-icon svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  flex: 0 0 26px;
+  width: 26px;
+  min-width: 26px;
+  max-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  max-height: 26px;
+  margin: 0;
+  padding: 0;
 }
 
 /* Мобильная версия */
@@ -670,31 +688,23 @@ body > footer a {
     gap: 9px;
   }
 
-  .social-icon {
-    width: 30px;
-    height: 30px;
+  .header-actions > a.social-icon {
+    flex-basis: 26px;
+    width: 26px;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    max-height: 26px;
   }
-}
 
-/* Единый размер социальных иконок */
-.header-actions .social-icon {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
-  max-width: 28px !important;
-  max-height: 28px !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  border-radius: 6px !important;
-  flex: 0 0 28px !important;
-}
-
-.header-actions .social-icon svg {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
-  display: block !important;
+  .header-actions > a.social-icon svg {
+    flex-basis: 26px;
+    width: 26px;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    max-height: 26px;
+  }
 }
