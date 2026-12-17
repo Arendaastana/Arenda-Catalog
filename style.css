@@ -633,3 +633,42 @@ body > footer a {
     margin-top: 12px;
   }
 }
+
+/* Иконки Instagram и WhatsApp в шапке */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.social-icon:hover {
+  transform: scale(1.1);
+}
+
+.social-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Мобильная версия */
+@media (max-width: 600px) {
+  .header-actions {
+    gap: 9px;
+  }
+
+  .social-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
