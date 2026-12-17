@@ -641,20 +641,21 @@ body > footer a {
   gap: 12px;
 }
 
+
 .social-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   overflow: hidden;
   transition: transform 0.2s ease;
 }
 
 .social-icon:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .social-icon svg {
@@ -670,7 +671,7 @@ body > footer a {
   }
 
   .social-icon {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
 }
