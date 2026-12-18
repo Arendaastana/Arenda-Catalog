@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://arendaastana.github.io/Arenda-Catalog/sitemap.xml
