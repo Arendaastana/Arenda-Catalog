@@ -433,6 +433,14 @@
   }
 
   function showModal(p) {
+        // Учитываем просмотр объявления
+    if (client && p?.id) {
+      client.rpc("increment_property_view", {
+        p_property_id: p.id
+      }).then(({ error }) => {
+        if (error) console.error("Ошибка подсчёта просмотров:", error);
+      });
+    }
     const media = p.photos || [];
 
     const gallery = media.length
