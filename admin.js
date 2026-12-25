@@ -1,3 +1,4 @@
+
 (() => {
   const cfg = window.AVALON_CONFIG || {};
 
@@ -19,7 +20,6 @@
   let currentPhotos = [];
   let currentVideo = "";
 
-  // Карта выбора местоположения
   let adminMap = null;
   let mapMarker = null;
 
@@ -350,7 +350,7 @@
 
   $("resetForm").addEventListener("click", resetForm);
 
-  // Загрузка списка объявлений
+  // Загрузка списка объявлений и статистики просмотров
   async function loadList() {
     const { data, error } = await client
       .from("properties")
@@ -363,6 +363,22 @@
       list.textContent = error.message;
       return;
     }
+
+    // Загружаем статистику просмотров
+    const { data: viewCounts, error: viewsError } = await client
+      .from("property_view_counts")
+      .select("property_id, views");
+
+    if (viewsError) {
+      console.error("Ошибка загрузки просмотров:", viewsError);
+    }
+
+    const countsByProperty = new Map(
+      (viewCounts || []).map(row => [
+        row.property_id,
+        Number(row.views || 0)
+      ])
+    );
 
     list.innerHTML = "";
 
@@ -385,7 +401,9 @@
 
       const details = document.createElement("small");
       details.textContent =
-        (p.area || "—") + " м² · " + (p.status || "");
+        (p.area || "—") + " м² · " +
+        (p.status || "") + " · Просмотров: " +
+        (countsByProperty.get(p.id) || 0);
 
       info.appendChild(title);
       info.appendChild(details);
@@ -430,9 +448,11 @@
     $("price").value = p.price || "";
     $("address").value = p.address || "";
     clearMapPoint();
+
     if (p.latitude != null && p.longitude != null) {
       setMapPoint(p.latitude, p.longitude);
     }
+
     $("status").value = p.status || "Свободно";
     $("description").value = p.description || "";
 
