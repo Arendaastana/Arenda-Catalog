@@ -4,24 +4,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-<!-- Google Analytics 4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0KPG3KTMXR"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-0KPG3KTMXR');
-</script>
 
-  <meta name="google-site-verification" content="Yu7vNJqLoQvllg4pyCrReTGrYbxKyXGQIYQvdu0OH1c" />
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KPG3KTMXR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0KPG3KTMXR');
+  </script>
+
+  <meta name="google-site-verification" content="Yu7vNJqLoQvllg4pyCrReTGrYbxKyXGQIYQvdu0OH1c">
   <title>Аренда коммерческих помещений в Астане</title>
   <meta name="description" content="Коммерческие помещения, склады и площади в аренду в Астане.">
-  <link rel="stylesheet" href="style.css?v=4">
+
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=2"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
+
 <body>
 
 <header class="topbar">
@@ -96,36 +98,172 @@
 
   <section class="catalog section" id="objects">
     <div class="section-head">
-      <div><p class="eyebrow">КАТАЛОГ</p><h2>Доступные помещения</h2></div>
+      <div>
+        <p class="eyebrow">КАТАЛОГ</p>
+        <h2>Доступные помещения</h2>
+      </div>
       <p class="muted">Выберите объект, чтобы узнать подробности</p>
     </div>
+
     <div class="filters">
-      <label class="searchbox"><span>⌕</span><input id="searchInput" placeholder="Поиск по названию или адресу"></label>
+      <label class="searchbox">
+        <span>⌕</span>
+        <input id="searchInput" placeholder="Поиск по названию или адресу">
+      </label>
+
       <select id="statusFilter">
         <option value="">Все объекты</option>
         <option value="Свободно">Свободно</option>
         <option value="Занято">Занято</option>
       </select>
+
       <select id="sortFilter">
         <option value="new">Сначала новые</option>
         <option value="area">По площади</option>
         <option value="price">По цене</option>
       </select>
     </div>
-    <div id="propertyGrid" class="property-grid"><div class="loading">Загружаем объекты…</div></div>
+
+    <div id="propertyGrid" class="property-grid">
+      <div class="loading">Загружаем объекты…</div>
+    </div>
+
     <p id="emptyState" class="empty hidden">Пока объектов нет. Скоро здесь появятся предложения.</p>
   </section>
+
+  <!-- ФОРМА ЗАЯВКИ НА АРЕНДУ -->
+  <section class="rental-request section" id="rentalRequest">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">ПОДБОР ПОМЕЩЕНИЯ</p>
+        <h2>Оставить заявку на аренду</h2>
+      </div>
+      <p class="muted">Расскажите, что вам нужно, и мы свяжемся с вами</p>
+    </div>
+
+    <div class="rental-request-content">
+      <div class="rental-request-intro">
+        <h3>Подберём помещение под ваши задачи</h3>
+        <p>
+          Даже если подходящего объекта сейчас нет в каталоге,
+          оставьте заявку. Мы сможем связаться с вами и предложить варианты.
+        </p>
+      </div>
+
+      <form id="rentalRequestForm" class="rental-request-form">
+        <div class="request-fields">
+          <label class="request-field">
+            <span>Ваше имя *</span>
+            <input
+              type="text"
+              name="name"
+              id="requestName"
+              placeholder="Как к вам обращаться"
+              autocomplete="name"
+              minlength="2"
+              maxlength="100"
+              required
+            >
+          </label>
+
+          <label class="request-field">
+            <span>Номер телефона *</span>
+            <input
+              type="tel"
+              name="phone"
+              id="requestPhone"
+              placeholder="+7 (___) ___-__-__"
+              autocomplete="tel"
+              inputmode="tel"
+              minlength="7"
+              maxlength="30"
+              required
+            >
+          </label>
+
+          <label class="request-field">
+            <span>Что ищете? *</span>
+            <select name="request_type" id="requestType" required>
+              <option value="">Выберите тип помещения</option>
+              <option value="Склад">Склад</option>
+              <option value="Производство / цех">Производство / цех</option>
+              <option value="Торговая площадь">Торговая площадь</option>
+              <option value="СТО / автобизнес">СТО / автобизнес</option>
+              <option value="Открытая территория">Открытая территория</option>
+              <option value="Другое">Другое</option>
+            </select>
+          </label>
+
+          <label class="request-field">
+            <span>Желаемая площадь</span>
+            <input
+              type="text"
+              name="area"
+              id="requestArea"
+              placeholder="Например, 300 м²"
+              maxlength="100"
+            >
+          </label>
+
+          <label class="request-field request-field-full">
+            <span>Планируемый бюджет</span>
+            <input
+              type="text"
+              name="budget"
+              id="requestBudget"
+              placeholder="Например, до 1 000 000 ₸ в месяц"
+              maxlength="150"
+            >
+          </label>
+
+          <label class="request-field request-field-full">
+            <span>Дополнительные пожелания</span>
+            <textarea
+              name="comment"
+              id="requestComment"
+              rows="4"
+              maxlength="2000"
+              placeholder="Район, назначение помещения, требования к высоте, отоплению и другие пожелания"
+            ></textarea>
+          </label>
+        </div>
+
+        <label class="request-consent">
+          <input
+            type="checkbox"
+            name="consent"
+            id="requestConsent"
+            required
+          >
+          <span>
+            Я согласен(на) на обработку предоставленных персональных данных
+            для рассмотрения заявки и связи со мной.
+          </span>
+        </label>
+
+        <div class="request-submit-row">
+          <button type="submit" class="button button-dark" id="requestSubmitButton">
+            Отправить заявку ↗
+          </button>
+          <p id="requestFormMessage" class="request-form-message" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+  <!-- КОНЕЦ ФОРМЫ ЗАЯВКИ -->
 
   <section class="about section" id="about">
     <div>
       <p class="eyebrow">О НАС</p>
       <h2>Коммерческая недвижимость напрямую от собственника</h2>
     </div>
+
     <div class="about-content">
       <p>
         Мы предлагаем склады, производственные помещения, цеха,
         торговые площади и участки под бизнес в Астане.
       </p>
+
       <div class="owner-highlight">
         <span class="owner-icon">✓</span>
         <p>
@@ -134,6 +272,7 @@
           об объектах и обсуждаете условия аренды без лишних звеньев.
         </p>
       </div>
+
       <p>Наша задача — помочь вашему бизнесу найти подходящее пространство.</p>
     </div>
   </section>
@@ -143,6 +282,7 @@
       <p class="eyebrow">ЕСТЬ ВОПРОСЫ?</p>
       <h2>Давайте подберём<br>помещение для вас</h2>
     </div>
+
     <div>
       <p>Свяжитесь с нами, чтобы уточнить наличие, условия аренды и договориться о просмотре.</p>
       <a id="contactButton" class="button button-dark" href="#">Написать в WhatsApp ↗</a>
@@ -154,16 +294,19 @@
   <a class="brand brand-footer" href="#">
     <img class="site-logo" src="logo-arenda-kommercheskih-pomeshcheniy.svg" alt="Аренда коммерческих помещений">
   </a>
+
   <span>© <span id="year"></span> Астана.</span>
   <a href="admin.html">Вход для администратора</a>
 </footer>
 
 <div class="modal hidden" id="propertyModal" role="dialog" aria-modal="true">
   <div class="modal-backdrop" data-close></div>
+
   <article class="modal-card">
     <button class="modal-close" data-close aria-label="Закрыть">×</button>
     <div id="modalContent"></div>
   </article>
 </div>
+
 </body>
 </html>
