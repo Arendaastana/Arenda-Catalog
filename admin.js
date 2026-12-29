@@ -23,6 +23,13 @@
   let adminMap = null;
   let mapMarker = null;
 
+  const REQUEST_STATUSES = [
+    "Новая",
+    "В работе",
+    "Закрыта",
+    "Спам"
+  ];
+
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -42,6 +49,10 @@
     el.textContent = txt;
     el.className = "message " + (error ? "error" : "success");
   }
+
+  // ==========================================
+  // ВИДЕО
+  // ==========================================
 
   function renderVideo() {
     const preview = $("videoPreview");
@@ -80,6 +91,10 @@
     preview.appendChild(video);
     preview.appendChild(removeButton);
   }
+
+  // ==========================================
+  // КАРТА
+  // ==========================================
 
   function updateMapInputs(lat, lng) {
     $("latitude").value = Number(lat).toFixed(7);
@@ -123,7 +138,11 @@
     if (!mapElement) return;
 
     if (!window.L) {
-      message("formMessage", "Не удалось загрузить карту. Проверьте подключение к интернету и подключение Leaflet в admin.html.", true);
+      message(
+        "formMessage",
+        "Не удалось загрузить карту. Проверьте подключение к интернету и подключение Leaflet в admin.html.",
+        true
+      );
       return;
     }
 
@@ -145,6 +164,68 @@
     });
   }
 
+  // ==========================================
+  // ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ
+  // ==========================================
+
+  function showAdminTab(tab) {
+    const propertiesSection = $("propertiesSection");
+    const requestsSection = $("requestsSection");
+    const propertiesButton = $("adminTabProperties");
+    const requestsButton = $("adminTabRequests");
+
+    if (!propertiesSection || !requestsSection) return;
+
+    const showRequests = tab === "requests";
+
+    propertiesSection.classList.toggle("hidden", showRequests);
+    requestsSection.classList.toggle("hidden", !showRequests);
+
+    if (propertiesButton) {
+      propertiesButton.className = showRequests
+        ? "button button-outline"
+        : "button button-dark";
+
+      propertiesButton.setAttribute(
+        "aria-selected",
+        String(!showRequests)
+      );
+    }
+
+    if (requestsButton) {
+      requestsButton.className = showRequests
+        ? "button button-dark"
+        : "button button-outline";
+
+      requestsButton.setAttribute(
+        "aria-selected",
+        String(showRequests)
+      );
+    }
+
+    if (showRequests) {
+      loadRequests();
+    } else if (adminMap) {
+      requestAnimationFrame(() => adminMap.invalidateSize());
+    }
+  }
+
+  $("adminTabProperties")?.addEventListener("click", () => {
+    showAdminTab("properties");
+  });
+
+  $("adminTabRequests")?.addEventListener("click", () => {
+    showAdminTab("requests");
+  });
+
+  $("refreshRequestsButton")?.addEventListener("click", () => {
+    loadRequests();
+  });
+
+  // ==========================================
+  // ВХОД И ВЫХОД
+  // ==========================================
+
   function showLogin() {
     $("loginPanel").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
@@ -153,8 +234,12 @@
   function showDashboard() {
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
+
+    showAdminTab("properties");
+
     initAdminMap();
     loadList();
+    loadRequests();
   }
 
   async function isAdmin(user) {
@@ -261,7 +346,10 @@
     }
   });
 
-  // Отображение фотографий
+  // ==========================================
+  // ФОТОГРАФИИ
+  // ==========================================
+
   function renderPhotos() {
     const preview = $("photoPreview");
 
@@ -332,7 +420,10 @@
     });
   }
 
-  // Очистка формы
+  // ==========================================
+  // ОЧИСТКА ФОРМЫ ОБЪЕКТА
+  // ==========================================
+
   function resetForm() {
     $("propertyForm").reset();
     $("propertyId").value = "";
@@ -350,7 +441,10 @@
 
   $("resetForm").addEventListener("click", resetForm);
 
-  // Загрузка списка объявлений и статистики просмотров
+  // ==========================================
+  // СПИСОК ОБЪЕКТОВ И ПРОСМОТРЫ
+  // ==========================================
+
   async function loadList() {
     const { data, error } = await client
       .from("properties")
@@ -364,7 +458,6 @@
       return;
     }
 
-    // Загружаем статистику просмотров
     const { data: viewCounts, error: viewsError } = await client
       .from("property_view_counts")
       .select("property_id, views");
@@ -438,15 +531,21 @@
     });
   }
 
-  // Редактирование помещения
+  // ==========================================
+  // РЕДАКТИРОВАНИЕ ПОМЕЩЕНИЯ
+  // ==========================================
+
   function edit(p) {
     if (!p) return;
+
+    showAdminTab("properties");
 
     $("propertyId").value = p.id;
     $("title").value = p.title || "";
     $("area").value = p.area || "";
     $("price").value = p.price || "";
     $("address").value = p.address || "";
+
     clearMapPoint();
 
     if (p.latitude != null && p.longitude != null) {
@@ -474,7 +573,10 @@
     });
   }
 
-  // Загрузка фотографий в Supabase Storage
+  // ==========================================
+  // ЗАГРУЗКА ФОТОГРАФИЙ
+  // ==========================================
+
   async function uploadPhotos(files) {
     const urls = [];
 
@@ -504,7 +606,10 @@
     return urls;
   }
 
-  // Загрузка видео в Supabase Storage
+  // ==========================================
+  // ЗАГРУЗКА ВИДЕО
+  // ==========================================
+
   async function uploadVideo(file) {
     const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
@@ -531,7 +636,6 @@
     return data.publicUrl;
   }
 
-  // Выбор и загрузка новых фотографий
   $("photos").addEventListener("change", async () => {
     try {
       const files = Array.from($("photos").files);
@@ -562,14 +666,16 @@
     }
   });
 
-  // Загрузка нового видео
   $("videoFile").addEventListener("change", async () => {
     try {
       const file = $("videoFile").files[0];
 
       if (!file) return;
 
-      if (file.type !== "video/mp4" && !file.name.toLowerCase().endsWith(".mp4")) {
+      if (
+        file.type !== "video/mp4" &&
+        !file.name.toLowerCase().endsWith(".mp4")
+      ) {
         throw new Error("Пожалуйста, выберите видео в формате MP4.");
       }
 
@@ -600,13 +706,15 @@
     }
   });
 
-  // Использование ссылки на ранее загруженное видео
   $("videoUrl").addEventListener("input", () => {
     currentVideo = $("videoUrl").value.trim();
     renderVideo();
   });
 
-  // Сохранение помещения
+  // ==========================================
+  // СОХРАНЕНИЕ ПОМЕЩЕНИЯ
+  // ==========================================
+
   $("propertyForm").addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -616,7 +724,9 @@
       currentVideo = $("videoUrl").value.trim();
 
       if (currentVideo && !isVideoUrl(currentVideo)) {
-        throw new Error("Проверьте ссылку на видео. Она должна вести на MP4, WEBM, MOV или M4V.");
+        throw new Error(
+          "Проверьте ссылку на видео. Она должна вести на MP4, WEBM, MOV или M4V."
+        );
       }
 
       message("formMessage", "Сохраняем…");
@@ -633,12 +743,15 @@
           : null,
 
         address: $("address").value.trim(),
+
         latitude: $("latitude").value
           ? Number($("latitude").value)
           : null,
+
         longitude: $("longitude").value
           ? Number($("longitude").value)
           : null,
+
         status: $("status").value,
         description: $("description").value.trim(),
 
@@ -680,7 +793,10 @@
     }
   });
 
-  // Удаление помещения
+  // ==========================================
+  // УДАЛЕНИЕ ПОМЕЩЕНИЯ
+  // ==========================================
+
   async function remove(id) {
     if (!confirm("Удалить это помещение?")) return;
 
@@ -696,6 +812,223 @@
 
     await loadList();
   }
+
+  // ==========================================
+  // ЗАЯВКИ: ДАТА
+  // ==========================================
+
+  function formatRequestDate(value) {
+    if (!value) return "Дата не указана";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Дата не указана";
+    }
+
+    return date.toLocaleString("ru-RU", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  // ==========================================
+  // ЗАЯВКИ: СЧЁТЧИК НОВЫХ
+  // ==========================================
+
+  function updateNewRequestsCount(requests) {
+    const counter = $("newRequestsCount");
+    if (!counter) return;
+
+    const count = requests.filter(
+      request => request.status === "Новая"
+    ).length;
+
+    counter.textContent = count ? `(${count})` : "";
+  }
+
+  // ==========================================
+  // ЗАЯВКИ: ЗАГРУЗКА ИЗ SUPABASE
+  // ==========================================
+
+  async function loadRequests() {
+    const list = $("requestsList");
+
+    if (!list || !client) return;
+
+    list.textContent = "Загружаем заявки…";
+
+    const { data, error } = await client
+      .from("rental_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Не удалось загрузить заявки: " + error.message;
+      message("requestsMessage", error.message, true);
+      return;
+    }
+
+    const requests = data || [];
+
+    updateNewRequestsCount(requests);
+
+    list.innerHTML = "";
+
+    if (!requests.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Пока заявок нет.";
+      list.appendChild(empty);
+      return;
+    }
+
+    requests.forEach(request => {
+      const item = document.createElement("div");
+      item.className = "admin-item request-item";
+
+      const info = document.createElement("div");
+      info.className = "request-info";
+
+      const title = document.createElement("b");
+      title.textContent = request.name || "Без имени";
+
+      const date = document.createElement("small");
+      date.textContent = formatRequestDate(request.created_at);
+
+      const phone = document.createElement("a");
+      phone.href = "tel:" + String(request.phone || "").replace(/[^\d+]/g, "");
+      phone.textContent = "Телефон: " + (request.phone || "Не указан");
+
+      const type = document.createElement("small");
+      type.textContent = "Тип помещения: " + (request.request_type || "Не указан");
+
+      const area = document.createElement("small");
+      area.textContent = "Площадь: " + (request.area || "Не указана");
+
+      const budget = document.createElement("small");
+      budget.textContent = "Бюджет: " + (request.budget || "Не указан");
+
+      info.appendChild(title);
+      info.appendChild(date);
+      info.appendChild(phone);
+      info.appendChild(type);
+      info.appendChild(area);
+      info.appendChild(budget);
+
+      if (request.comment) {
+        const comment = document.createElement("p");
+        comment.className = "request-comment";
+        comment.textContent = "Пожелания: " + request.comment;
+        info.appendChild(comment);
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "admin-actions request-actions";
+
+      const statusLabel = document.createElement("label");
+      statusLabel.textContent = "Статус";
+
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "request-status";
+
+      REQUEST_STATUSES.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        statusSelect.appendChild(option);
+      });
+
+      statusSelect.value = REQUEST_STATUSES.includes(request.status)
+        ? request.status
+        : "Новая";
+
+      statusSelect.addEventListener("change", async () => {
+        await updateRequestStatus(request.id, statusSelect.value, statusSelect);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "Удалить";
+      deleteButton.className = "delete";
+
+      deleteButton.addEventListener("click", () => {
+        deleteRequest(request.id);
+      });
+
+      statusLabel.appendChild(statusSelect);
+
+      controls.appendChild(statusLabel);
+      controls.appendChild(deleteButton);
+
+      item.appendChild(info);
+      item.appendChild(controls);
+
+      list.appendChild(item);
+    });
+  }
+
+  // ==========================================
+  // ЗАЯВКИ: ИЗМЕНЕНИЕ СТАТУСА
+  // ==========================================
+
+  async function updateRequestStatus(id, status, selectElement) {
+    if (!REQUEST_STATUSES.includes(status)) return;
+
+    if (selectElement) {
+      selectElement.disabled = true;
+    }
+
+    const { error } = await client
+      .from("rental_requests")
+      .update({ status })
+      .eq("id", id);
+
+    if (selectElement) {
+      selectElement.disabled = false;
+    }
+
+    if (error) {
+      alert("Не удалось изменить статус заявки: " + error.message);
+      await loadRequests();
+      return;
+    }
+
+    message("requestsMessage", "Статус заявки обновлён.");
+
+    await loadRequests();
+  }
+
+  // ==========================================
+  // ЗАЯВКИ: УДАЛЕНИЕ
+  // ==========================================
+
+  async function deleteRequest(id) {
+    if (!confirm("Вы действительно хотите удалить эту заявку?")) {
+      return;
+    }
+
+    const { error } = await client
+      .from("rental_requests")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      alert("Не удалось удалить заявку: " + error.message);
+      return;
+    }
+
+    message("requestsMessage", "Заявка удалена.");
+
+    await loadRequests();
+  }
+
+  // ==========================================
+  // ЗАПУСК
+  // ==========================================
 
   renderPhotos();
   renderVideo();
