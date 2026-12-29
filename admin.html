@@ -11,8 +11,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script defer src="admin.js"></script>
 </head>
 
 <body class="admin-body">
@@ -31,7 +29,6 @@
 
 <main class="admin-wrap">
 
-  <!-- ВХОД АДМИНИСТРАТОРА -->
   <section id="loginPanel" class="login-panel">
     <p class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</p>
     <h1>Вход администратора</h1>
@@ -43,22 +40,12 @@
     <form id="loginForm" class="admin-form">
       <label>
         Электронная почта
-        <input
-          type="email"
-          id="email"
-          required
-          autocomplete="username"
-        >
+        <input type="email" id="email" required autocomplete="username">
       </label>
 
       <label>
         Пароль
-        <input
-          type="password"
-          id="password"
-          required
-          autocomplete="current-password"
-        >
+        <input type="password" id="password" required autocomplete="current-password">
       </label>
 
       <button class="button button-dark" type="submit">
@@ -77,8 +64,6 @@
     <p id="loginMessage" class="message"></p>
   </section>
 
-
-  <!-- АДМИНИСТРАТИВНАЯ ПАНЕЛЬ -->
   <section id="dashboard" class="dashboard hidden">
 
     <div class="section-head">
@@ -87,17 +72,11 @@
         <h1>Панель администратора</h1>
       </div>
 
-      <button
-        id="logoutButton"
-        class="button button-outline"
-        type="button"
-      >
+      <button id="logoutButton" class="button button-outline" type="button">
         Выйти
       </button>
     </div>
 
-
-    <!-- ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ -->
     <div class="admin-tabs">
       <button
         id="adminTabProperties"
@@ -119,8 +98,6 @@
       </button>
     </div>
 
-
-    <!-- РАЗДЕЛ ОБЪЕКТОВ -->
     <div id="propertiesSection">
 
       <div class="admin-columns">
@@ -133,47 +110,27 @@
 
           <label>
             Название
-            <input
-              id="title"
-              required
-              placeholder="Например, Тёплый склад"
-            >
+            <input id="title" required placeholder="Например, Тёплый склад">
           </label>
 
           <div class="two-fields">
-
             <label>
               Площадь, м²
-              <input
-                id="area"
-                type="number"
-                min="0"
-                step="0.01"
-              >
+              <input id="area" type="number" min="0" step="0.01">
             </label>
 
             <label>
               Цена в месяц, ₸
-              <input
-                id="price"
-                type="number"
-                min="0"
-                step="1"
-              >
+              <input id="price" type="number" min="0" step="1">
             </label>
-
           </div>
 
           <label>
             Адрес
-            <input
-              id="address"
-              placeholder="Астана, улица…"
-            >
+            <input id="address" placeholder="Астана, улица…">
           </label>
 
           <div class="map-editor">
-
             <label>Местоположение объекта на карте</label>
 
             <p class="hint">
@@ -187,7 +144,6 @@
 
             <input type="hidden" id="latitude">
             <input type="hidden" id="longitude">
-
           </div>
 
           <label>
@@ -209,30 +165,17 @@
 
           <label>
             Фотографии
-            <input
-              id="photos"
-              type="file"
-              accept="image/*"
-              multiple
-            >
+            <input id="photos" type="file" accept="image/*" multiple>
           </label>
 
           <label>
             Видео объекта (MP4)
-            <input
-              id="videoFile"
-              type="file"
-              accept="video/mp4"
-            >
+            <input id="videoFile" type="file" accept="video/mp4">
           </label>
 
           <label>
             Ссылка на ранее загруженное видео
-            <input
-              id="videoUrl"
-              type="url"
-              placeholder="Вставьте ссылку на видео"
-            >
+            <input id="videoUrl" type="url" placeholder="Вставьте ссылку на видео">
           </label>
 
           <div id="videoPreview"></div>
@@ -252,7 +195,6 @@
           </p>
 
           <div class="form-actions">
-
             <button class="button button-dark" type="submit">
               Сохранить помещение
             </button>
@@ -264,30 +206,24 @@
             >
               Очистить
             </button>
-
           </div>
 
           <p id="formMessage" class="message"></p>
 
         </form>
 
-
         <div class="editor-card">
-
           <h2>Список объектов</h2>
 
           <div id="adminList" class="admin-list">
             Загрузка…
           </div>
-
         </div>
 
       </div>
 
     </div>
 
-
-    <!-- РАЗДЕЛ ЗАЯВОК -->
     <div id="requestsSection" class="hidden">
 
       <div class="editor-card">
@@ -326,11 +262,11 @@
 
 </main>
 
+<!-- Сначала загружаем карту -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
->
+
+<!-- Затем основной JavaScript админки -->
+<script src="admin.js?v=2"></script>
 
 </body>
 </html>
